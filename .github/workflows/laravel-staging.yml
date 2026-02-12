@@ -1,0 +1,30 @@
+name: Laravel Staging CI/CD
+
+on:
+  push:
+    branches: [ "staging" ]
+  pull_request:
+    branches: [ "main" ]
+    types: [ opened, synchronize, reopened ]
+
+jobs:
+  laravel-tests:
+    runs-on: self-hosted
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Setup PHP Environment
+      run: |
+        php -r "copy('.env.example', '.env');"
+        composer install --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist
+        php artisan key:generate
+
+    - name: Directory Permissions
+      run: |
+        if (Test-Path "storage") { chmod -R 775 storage }
+        if (Test-Path "bootstrap/cache") { chmod -R 775 bootstrap/cache }
+      shell: pwsh
+
+    - name: Run Tests
+      run: php artisan test
